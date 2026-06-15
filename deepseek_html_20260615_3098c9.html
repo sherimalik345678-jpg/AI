@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Finwise • Personal Finance Mini System</title>
+  <!-- Google Fonts + simple reset -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 (Free Icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    /* Light theme (default) */
+    :root {
+      --bg-body: #f4f7fc;
+      --card-bg: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --border-light: #e2e8f0;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --shadow-sm: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+      --shadow-md: 0 20px 25px -12px rgba(0, 0, 0, 0.08);
+      --input-bg: #ffffff;
+      --progress-bg: #e2e8f0;
+    }
+
+    /* Dark theme */
+    body.dark {
+      --bg-body: #0f172a;
+      --card-bg: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --border-light: #334155;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --input-bg: #334155;
+      --progress-bg: #334155;
+    }
+
+    body {
+      background: var(--bg-body);
+      color: var(--text-primary);
+      padding: 2rem 1.5rem;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* header & dark toggle */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dark-toggle {
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-radius: 60px;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      font-weight: 500;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      transition: all 0.2s;
+      color: var(--text-primary);
+    }
+    .dark-toggle:hover {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    /* grid layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 1.8rem;
+    }
+
+    /* cards */
+    .card {
+      background: var(--card-bg);
+      border-radius: 28px;
+      padding: 1.6rem 1.8rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      backdrop-filter: blur(2px);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-md);
+    }
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-left: 4px solid var(--accent);
+      padding-left: 0.8rem;
+    }
+
+    /* input groups */
+    .input-group {
+      margin-bottom: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    label {
+      font-weight: 500;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.3px;
+    }
+    input, .budget-row input {
+      background: var(--input-bg);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 0.8rem 1rem;
+      font-size: 0.95rem;
+      outline: none;
+      color: var(--text-primary);
+      transition: all 0.2s;
+    }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+    button {
+      background: var(--accent);
+      border: none;
+      color: white;
+      font-weight: 600;
+      border-radius: 40px;
+      padding: 0.8rem 1.4rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+    button:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+    }
+    .btn-outline:hover {
+      background: var(--border-light);
+      transform: translateY(-2px);
+    }
+    .btn-danger {
+      background: var(--danger);
+    }
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+    .btn-sm {
+      padding: 0.4rem 0.9rem;
+      font-size: 0.8rem;
+    }
+    .flex-btns {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .budget-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .budget-row input {
+      flex: 2;
+      min-width: 140px;
+    }
+
+    /* expense list */
+    .expense-list {
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+    .expense-card {
+      background: var(--bg-body);
+      border-radius: 20px;
+      padding: 1rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--border-light);
+      transition: all 0.2s;
+    }
+    .expense-card:hover {
+      transform: translateX(4px);
+      background: var(--card-bg);
+      border-color: var(--accent);
+    }
+    .expense-info h4 {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .expense-info p {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .expense-amount {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--accent);
+    }
+    .delete-btn {
+      background: transparent;
+      color: var(--danger);
+      padding: 0.5rem 0.8rem;
+      box-shadow: none;
+    }
+    .delete-btn:hover {
+      background: var(--danger);
+      color: white;
+      transform: scale(0.96);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    /* summary cards */
+    .summary-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.5rem 0;
+      border-bottom: 1px dashed var(--border-light);
+    }
+    .stat-label {
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .stat-value {
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: var(--accent);
+    }
+    .progress-section {
+      margin-top: 1rem;
+    }
+    .progress-bar-bg {
+      background: var(--progress-bg);
+      border-radius: 40px;
+      height: 10px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--success);
+      border-radius: 40px;
+      transition: width 0.3s ease;
+    }
+    .error-message {
+      background: rgba(239,68,68,0.1);
+      color: var(--danger);
+      padding: 0.7rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      margin-top: 0.8rem;
+      text-align: center;
+      border-left: 3px solid var(--danger);
+    }
+
+    /* responsive */
+    @media (max-width: 860px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+        gap: 1.4rem;
+      }
+      body {
+        padding: 1rem;
+      }
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--border-light);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 10px;
+    }
+    footer {
+      text-align: center;
+      margin-top: 2.5rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1><i class="fas fa-coins"></i> Finwise · Mini Ledger</h1>
+    <button class="dark-toggle" id="darkModeToggle"><i class="fas fa-moon"></i> <span>Dark Mode</span></button>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- LEFT COLUMN: Add expense + budget control -->
+    <div>
+      <!-- Budget card -->
+      <div class="card" style="margin-bottom: 1.8rem;">
+        <div class="card-title"><i class="fas fa-wallet"></i> Budget & Control</div>
+        <div class="budget-row">
+          <input type="number" id="budgetInput" placeholder="Set total budget (₿)" step="0.01" min="0">
+          <button id="setBudgetBtn"><i class="fas fa-check-circle"></i> Set</button>
+          <button id="clearBudgetBtn" class="btn-outline"><i class="fas fa-trash-alt"></i> Clear</button>
+        </div>
+        <div class="flex-btns" style="margin-top: 16px;">
+          <button id="resetAllBtn" class="btn-danger"><i class="fas fa-sync-alt"></i> Reset All</button>
+          <button id="clearExpensesBtn" class="btn-outline"><i class="fas fa-eraser"></i> Clear Expenses</button>
+        </div>
+        <div id="budgetStatusMsg" style="font-size: 0.75rem; margin-top: 12px;"></div>
+      </div>
+
+      <!-- Add expense card -->
+      <div class="card">
+        <div class="card-title"><i class="fas fa-plus-circle"></i> Add new expense</div>
+        <div class="input-group">
+          <label><i class="fas fa-tag"></i> Expense name</label>
+          <input type="text" id="expenseName" placeholder="e.g., Groceries, Netflix, Dinner" autocomplete="off">
+        </div>
+        <div class="input-group">
+          <label><i class="fas fa-dollar-sign"></i> Amount (₿)</label>
+          <input type="number" id="expenseAmount" placeholder="0.00" step="0.01" min="0.01">
+        </div>
+        <div class="input-group">
+          <label><i class="fas fa-users"></i> Split among (people)</label>
+          <input type="number" id="peopleCount" value="1" min="1" step="1">
+        </div>
+        <button id="addExpenseBtn"><i class="fas fa-plus"></i> Add Expense</button>
+        <div id="inputError" class="error-message" style="display: none;"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: expense list + summary -->
+    <div>
+      <!-- expense list card -->
+      <div class="card" style="margin-bottom: 1.8rem;">
+        <div class="card-title"><i class="fas fa-list-ul"></i> Expenses list</div>
+        <div id="expenseListContainer" class="expense-list">
+          <div class="empty-state">✨ No expenses yet — add your first expense above ✨</div>
+        </div>
+      </div>
+
+      <!-- summary card -->
+      <div class="card">
+        <div class="card-title"><i class="fas fa-chart-pie"></i> Financial snapshot</div>
+        <div class="summary-stats">
+          <div class="stat-item">
+            <span class="stat-label"><i class="fas fa-receipt"></i> Total spent</span>
+            <span class="stat-value" id="totalSpent">₿0.00</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label"><i class="fas fa-arrow-left"></i> Remaining budget</span>
+            <span class="stat-value" id="remainingBudget">—</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label"><i class="fas fa-user-friends"></i> Your per‑person share*</span>
+            <span class="stat-value" id="perPersonSplit">₿0.00</span>
+          </div>
+        </div>
+        <div id="progressArea" style="display: none;" class="progress-section">
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 6px;">
+            <span>Budget usage</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <div class="stat-item" style="border-bottom: none; margin-top: 8px;">
+          <span class="stat-label"><i class="fas fa-info-circle"></i> *each expense split equally<br>among its participants</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>💡 Data saved locally — refresh safe • Dark mode ready • Real‑time split</footer>
+</div>
+
+<script>
+  // ---------- APP STATE ----------
+  let expenses = [];          // each: { id, name, amount, peopleCount }
+  let currentBudget = null;   // number or null
+  let errorTimeout = null;
+
+  // DOM elements
+  const expenseListDiv = document.getElementById('expenseListContainer');
+  const totalSpentSpan = document.getElementById('totalSpent');
+  const remainingBudgetSpan = document.getElementById('remainingBudget');
+  const perPersonSplitSpan = document.getElementById('perPersonSplit');
+  const progressArea = document.getElementById('progressArea');
+  const progressFill = document.getElementById('progressFill');
+  const progressPercentSpan = document.getElementById('progressPercent');
+  const inputErrorDiv = document.getElementById('inputError');
+  const budgetInputField = document.getElementById('budgetInput');
+  const darkToggleBtn = document.getElementById('darkModeToggle');
+
+  // helpers: local storage
+  function saveToLocalStorage() {
+    localStorage.setItem('financeExpenses', JSON.stringify(expenses));
+    if (currentBudget !== null && !isNaN(currentBudget)) {
+      localStorage.setItem('financeBudget', currentBudget.toString());
+    } else {
+      localStorage.removeItem('financeBudget');
+    }
+    localStorage.setItem('darkModeEnabled', document.body.classList.contains('dark') ? 'true' : 'false');
+  }
+
+  function loadFromLocalStorage() {
+    const storedExpenses = localStorage.getItem('financeExpenses');
+    if (storedExpenses) {
+      try {
+        expenses = JSON.parse(storedExpenses);
+        // ensure each expense has peopleCount for backward compatibility
+        expenses = expenses.filter(exp => exp && exp.name).map(exp => ({
+          ...exp,
+          peopleCount: exp.peopleCount && exp.peopleCount > 0 ? exp.peopleCount : 1,
+          amount: parseFloat(exp.amount) || 0
+        }));
+      } catch(e) { expenses = []; }
+    } else {
+      expenses = [];
+    }
+    const storedBudget = localStorage.getItem('financeBudget');
+    if (storedBudget && !isNaN(parseFloat(storedBudget))) {
+      currentBudget = parseFloat(storedBudget);
+      budgetInputField.value = currentBudget;
+    } else {
+      currentBudget = null;
+      budgetInputField.value = '';
+    }
+    const darkPref = localStorage.getItem('darkModeEnabled');
+    if (darkPref === 'true') {
+      document.body.classList.add('dark');
+      updateDarkToggleIcon();
+    } else {
+      document.body.classList.remove('dark');
+      updateDarkToggleIcon();
+    }
+  }
+
+  function updateDarkToggleIcon() {
+    const isDark = document.body.classList.contains('dark');
+    const icon = darkToggleBtn.querySelector('i');
+    const span = darkToggleBtn.querySelector('span');
+    if (isDark) {
+      icon.className = 'fas fa-sun';
+      span.innerText = 'Light Mode';
+    } else {
+      icon.className = 'fas fa-moon';
+      span.innerText = 'Dark Mode';
+    }
+  }
+
+  // core calculations
+  function calculateTotalExpenses() {
+    return expenses.reduce((sum, exp) => sum + exp.amount, 0);
+  }
+
+  function calculatePerPersonSplit() {
+    // sum of (amount / peopleCount) across all expenses
+    return expenses.reduce((total, exp) => total + (exp.amount / (exp.peopleCount || 1)), 0);
+  }
+
+  // render expense list with delete buttons
+  function renderExpenseList() {
+    if (!expenseListDiv) return;
+    if (expenses.length === 0) {
+      expenseListDiv.innerHTML = `<div class="empty-state"><i class="fas fa-credit-card"></i> No expenses yet — add your first expense above ✨</div>`;
+      return;
+    }
+    const listHtml = expenses.map(exp => {
+      const perPersonCost = (exp.amount / (exp.peopleCount || 1)).toFixed(2);
+      return `
+        <div class="expense-card" data-id="${exp.id}">
+          <div class="expense-info">
+            <h4>${escapeHtml(exp.name)}</h4>
+            <p><i class="fas fa-user-friends"></i> ${exp.peopleCount || 1} people  •  <i class="fas fa-dollar-sign"></i> ${perPersonCost} each</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div class="expense-amount">₿${exp.amount.toFixed(2)}</div>
+            <button class="delete-btn btn-sm" data-id="${exp.id}" title="Delete expense"><i class="fas fa-trash-can"></i></button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    expenseListDiv.innerHTML = listHtml;
+    // attach delete events (event delegation safer but we attach via buttons)
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-id');
+        if (id) deleteExpenseById(id);
+      });
+    });
+  }
+
+  function deleteExpenseById(id) {
+    expenses = expenses.filter(exp => exp.id !== id);
+    saveToLocalStorage();
+    renderExpenseList();
+    updateSummaryAndProgress();
+    showTemporaryMessage('Expense removed', 'success');
+  }
+
+  // update total, remaining, split, progress bar
+  function updateSummaryAndProgress() {
+    const total = calculateTotalExpenses();
+    const splitTotal = calculatePerPersonSplit();
+    totalSpentSpan.innerText = `₿${total.toFixed(2)}`;
+    perPersonSplitSpan.innerText = `₿${splitTotal.toFixed(2)}`;
+
+    if (currentBudget !== null && !isNaN(currentBudget) && currentBudget > 0) {
+      const remaining = currentBudget - total;
+      remainingBudgetSpan.innerText = `₿${remaining.toFixed(2)}`;
+      const usagePercent = Math.min(100, (total / currentBudget) * 100);
+      progressFill.style.width = `${usagePercent}%`;
+      progressPercentSpan.innerText = `${Math.floor(usagePercent)}%`;
+      if (total > currentBudget) {
+        progressFill.style.backgroundColor = '#ef4444';
+        remainingBudgetSpan.style.color = '#ef4444';
+      } else {
+        progressFill.style.backgroundColor = '#10b981';
+        remainingBudgetSpan.style.color = 'var(--accent)';
+      }
+      progressArea.style.display = 'block';
+    } else {
+      remainingBudgetSpan.innerText = '— (no budget)';
+      progressArea.style.display = 'none';
+      remainingBudgetSpan.style.color = 'var(--text-secondary)';
+    }
+    if (currentBudget === null) remainingBudgetSpan.innerText = '— (no budget)';
+  }
+
+  function showTemporaryMessage(msg, type = 'error') {
+    if (errorTimeout) clearTimeout(errorTimeout);
+    inputErrorDiv.style.display = 'block';
+    inputErrorDiv.innerHTML = `<i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 'check-circle'}"></i> ${msg}`;
+    inputErrorDiv.style.color = type === 'error' ? 'var(--danger)' : '#10b981';
+    errorTimeout = setTimeout(() => {
+      inputErrorDiv.style.display = 'none';
+      inputErrorDiv.innerHTML = '';
+    }, 2800);
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  // add expense logic
+  function addExpense() {
+    const nameInput = document.getElementById('expenseName');
+    const amountInput = document.getElementById('expenseAmount');
+    const peopleInput = document.getElementById('peopleCount');
+
+    let name = nameInput.value.trim();
+    let amount = parseFloat(amountInput.value);
+    let people = parseInt(peopleInput.value, 10);
+
+    // validation
+    if (!name) {
+      showTemporaryMessage('Expense name cannot be empty', 'error');
+      return;
+    }
+    if (isNaN(amount) || amount <= 0) {
+      showTemporaryMessage('Please enter a valid positive amount', 'error');
+      return;
+    }
+    if (isNaN(people) || people < 1) {
+      showTemporaryMessage('Number of people must be at least 1', 'error');
+      return;
+    }
+
+    const newExpense = {
+      id: Date.now() + '-' + Math.random().toString(36).substr(2, 6),
+      name: name.slice(0, 40),
+      amount: amount,
+      peopleCount: people,
+    };
+    expenses.push(newExpense);
+    saveToLocalStorage();
+
+    // clear input fields but keep convenient people count default 1
+    nameInput.value = '';
+    amountInput.value = '';
+    peopleInput.value = 1;
+    renderExpenseList();
+    updateSummaryAndProgress();
+    showTemporaryMessage(`"${newExpense.name}" added`, 'success');
+  }
+
+  // budget setters
+  function setBudget() {
+    let rawBudget = parseFloat(budgetInputField.value);
+    if (isNaN(rawBudget) || rawBudget <= 0) {
+      showTemporaryMessage('Enter a valid budget (positive number)', 'error');
+      budgetInputField.value = '';
+      return;
+    }
+    currentBudget = rawBudget;
+    saveToLocalStorage();
+    updateSummaryAndProgress();
+    showTemporaryMessage(`Budget set to ₿${currentBudget.toFixed(2)}`, 'success');
+  }
+
+  function clearBudget() {
+    currentBudget = null;
+    budgetInputField.value = '';
+    saveToLocalStorage();
+    updateSummaryAndProgress();
+    showTemporaryMessage('Budget removed', 'success');
+  }
+
+  function resetAll() {
+    if (confirm('⚠️ Reset all expenses AND budget? This action cannot be undone.')) {
+      expenses = [];
+      currentBudget = null;
+      budgetInputField.value = '';
+      saveToLocalStorage();
+      renderExpenseList();
+      updateSummaryAndProgress();
+      showTemporaryMessage('System fully reset', 'success');
+    }
+  }
+
+  function clearAllExpenses() {
+    if (expenses.length === 0) {
+      showTemporaryMessage('No expenses to clear', 'error');
+      return;
+    }
+    if (confirm('Delete ALL expenses? Budget will remain untouched.')) {
+      expenses = [];
+      saveToLocalStorage();
+      renderExpenseList();
+      updateSummaryAndProgress();
+      showTemporaryMessage('All expenses cleared', 'success');
+    }
+  }
+
+  function toggleDarkMode() {
+    document.body.classList.toggle('dark');
+    updateDarkToggleIcon();
+    saveToLocalStorage();
+  }
+
+  // attach event listeners
+  document.getElementById('addExpenseBtn').addEventListener('click', addExpense);
+  document.getElementById('setBudgetBtn').addEventListener('click', setBudget);
+  document.getElementById('clearBudgetBtn').addEventListener('click', clearBudget);
+  document.getElementById('resetAllBtn').addEventListener('click', resetAll);
+  document.getElementById('clearExpensesBtn').addEventListener('click', clearAllExpenses);
+  darkToggleBtn.addEventListener('click', toggleDarkMode);
+  // optional: press enter on amount / name
+  const inputs = ['expenseName', 'expenseAmount', 'peopleCount'];
+  inputs.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('keypress', (e) => { if (e.key === 'Enter') addExpense(); });
+  });
+  budgetInputField.addEventListener('keypress', (e) => { if (e.key === 'Enter') setBudget(); });
+
+  // initial load & render
+  loadFromLocalStorage();
+  renderExpenseList();
+  updateSummaryAndProgress();
+  // set default empty UI
+  if (expenses.length === 0) renderExpenseList();
+</script>
+</body>
+</html>
